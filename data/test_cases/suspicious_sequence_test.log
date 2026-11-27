@@ -1,0 +1,5 @@
+Oct 31 12:10:21 ubuntu sshd[1501]: Failed password for admin from 192.168.1.60 port 53001 ssh2
+Oct 31 12:10:25 ubuntu sshd[1502]: Failed password for root from 192.168.1.60 port 53002 ssh2
+Oct 31 12:10:29 ubuntu sshd[1503]: Failed password for test from 192.168.1.60 port 53003 ssh2
+Oct 31 12:10:35 ubuntu sshd[1504]: Accepted password for student from 192.168.1.60 port 53004 ssh2
+Oct 31 12:10:36 ubuntu sshd[1504]: pam_unix(sshd:session): session opened for user student by (uid=0)

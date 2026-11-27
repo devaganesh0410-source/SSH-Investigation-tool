@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSH Incident Investigator | SOC Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SI</div>
+        <div>
+          <div class="brand-title">SSH Investigator</div>
+          <div class="brand-sub">Log Forensics Console</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-section="dashboard">Dashboard</button>
+        <button class="nav-item" data-section="ingest">Log Upload &amp; Investigation</button>
+        <button class="nav-item" data-section="results">Investigation Results</button>
+        <button class="nav-item" data-section="timeline">Timeline</button>
+        <button class="nav-item" data-section="ips">Source IP Analysis</button>
+        <button class="nav-item" data-section="mitre">MITRE ATT&amp;CK</button>
+        <button class="nav-item" data-section="integrity">Evidence Integrity</button>
+        <button class="nav-item" data-section="reports">Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span class="status-dot"></span>
+          <span>Local Analysis Engine Ready</span>
+        </div>
+        <div class="sidebar-hint">No external telemetry or unverified IP lookups.</div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Investigation Dashboard</h1>
+          <div id="active-source-pill" class="source-pill hidden"></div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-new-investigation" class="btn btn-primary">New Investigation</button>
+        </div>
+      </header>
+
+      <div id="global-alert" class="alert hidden" role="alert"></div>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="sec-dashboard" class="panel-section active">
+          <div id="dashboard-empty" class="empty-state-card">
+            <h2>No Active Investigation Loaded</h2>
+            <p>
+              Upload a real Linux authentication log (<code>/var/log/auth.log</code>, <code>/var/log/secure</code>, or exported SSH logs),
+              paste raw log lines, or select a clearly labeled simulated/sample scenario to begin evidence-aware reconstruction.
+            </p>
+            <div class="empty-actions">
+              <button id="btn-empty-upload" class="btn btn-primary">Upload Linux Log</button>
+              <button id="btn-empty-sample" class="btn btn-secondary">Load Sample / Demo</button>
+            </div>
+          </div>
+
+          <div id="dashboard-populated" class="hidden">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Events Analyzed</div>
+                <div id="kpi-total" class="kpi-value">0</div>
+                <div id="kpi-ssh-sub" class="kpi-sub">0 recognized SSH events</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Failed Logins</div>
+                <div id="kpi-failed" class="kpi-value">0</div>
+                <div class="kpi-sub">Auth failures &amp; invalid users</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Successful Logins</div>
+                <div id="kpi-success" class="kpi-value">0</div>
+                <div id="kpi-sessions-sub" class="kpi-sub">0 correlated sessions</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Unique Source IPs</div>
+                <div id="kpi-ips" class="kpi-value">0</div>
+                <div class="kpi-sub">Observed peer addresses</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Suspicious Events</div>
+                <div id="kpi-suspicious" class="kpi-value">0</div>
+                <div id="kpi-seq-sub" class="kpi-sub">0 reconstructed sequences</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Risk Severity</div>
+                <div id="kpi-risk" class="kpi-value">-</div>
+                <div id="kpi-score-sub" class="kpi-sub">Score: 0 / 100</div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Activity Timeline</h2>
+                  <span class="card-meta" id="chart-time-span">Chronological distribution</span>
+                </div>
+                <div id="activity-chart" class="chart-box"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h2>Event Distribution</h2>
+                  <span class="card-meta">Observed log classifications</span>
+                </div>
+                <div id="distribution-chart" class="chart-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Recent Investigations</h2>
+              <span class="card-meta">Persisted local investigation history</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Investigation ID</th>
+                    <th>Timestamp</th>
+                    <th>Log Source</th>
+                    <th>Classification</th>
+                    <th>Events</th>
+                    <th>Risk</th>
+                    <th>Integrity</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-investigations-body">
+                  <tr><td colspan="8" class="muted">No saved investigations yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LOG UPLOAD & INVESTIGATION -->
+        <section id="sec-ingest" class="panel-section">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Upload Linux Authentication Log</h2>
+                <span class="card-meta" id="max-size-label">Max 10.0 MB</span>
+              </div>
+
+              <div id="dropzone" class="dropzone" tabindex="0">
+                <input type="file" id="file-input" class="sr-only" accept=".log,.txt,.syslog,.out,.jsonl">
+                <div class="dropzone-title">Select or drop a Linux log file here</div>
+                <div class="dropzone-sub">
+                  Supports <code>/var/log/auth.log</code>, <code>/var/log/secure</code>, journalctl exports (<code>.jsonl</code> / text), <code>.log</code>, <code>.txt</code>
+                </div>
+                <button type="button" id="btn-browse-file" class="btn btn-secondary mt-12">Choose File</button>
+                <div id="selected-file-name" class="selected-file hidden"></div>
+              </div>
+
+              <div class="action-row">
+                <button id="btn-analyze-file" class="btn btn-primary" disabled>Analyze Uploaded Log</button>
+                <span id="upload-status" class="status-text"></span>
+              </div>
+
+              <div class="format-box">
+                <div class="format-title">Validation &amp; Security Controls</div>
+                <ul>
+                  <li>Maximum file size enforced before full ingestion; binary/null-byte payloads rejected.</li>
+                  <li>Original log lines are preserved read-only as evidence and never executed.</li>
+                  <li>Malformed, empty, or non-SSH lines are tracked safely in parsing statistics.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Paste Raw Log Lines</h2>
+                <span class="card-meta">Quick snippet inspection</span>
+              </div>
+              <label class="field-label" for="paste-source-name">Source Label</label>
+              <input type="text" id="paste-source-name" class="text-input" value="pasted_auth.log" maxlength="100">
+              <label class="field-label mt-12" for="paste-log-text">Raw Authentication Log Content</label>
+              <textarea id="paste-log-text" class="code-textarea" rows="9" placeholder="Oct 31 12:10:21 ubuntu sshd[1501]: Failed password for admin from 192.168.1.60 port 53001 ssh2"></textarea>
+              <div class="action-row">
+                <button id="btn-analyze-text" class="btn btn-primary">Analyze Pasted Logs</button>
+                <span id="text-status" class="status-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Test &amp; Demo Scenarios (Simulated Data)</h2>
+              <span class="badge badge-warn">CLEARLY LABELED AS SIMULATED</span>
+            </div>
+            <p class="muted mb-12">
+              Use these bundled scenarios for testing parser coverage and workflow validation. Simulated data is never loaded automatically as a real investigation.
+            </p>
+            <div id="samples-grid" class="samples-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. INVESTIGATION RESULTS -->
+        <section id="sec-results" class="panel-section">
+          <div id="results-empty" class="card muted">Run or select an investigation to view detailed analytical findings.</div>
+          <div id="results-content" class="hidden">
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Executive Summary</h2>
+                  <span id="res-confidence-badge" class="badge">CONFIDENCE</span>
+                </div>
+                <p id="res-summary-text" class="prose"></p>
+                <div class="sub-block">
+                  <h3>Parsing Statistics</h3>
+                  <div id="res-parsing-stats" class="mini-stat-grid"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Risk Assessment &amp; Factor Breakdown</h2>
+                  <span id="res-risk-badge" class="badge">LOW</span>
+                </div>
+                <div class="risk-meter-row">
+                  <div class="risk-score-big"><span id="res-risk-score">0</span><small>/100</small></div>
+                  <div class="risk-bar-track">
+                    <div id="res-risk-bar" class="risk-bar-fill"></div>
+                  </div>
+                </div>
+                <div class="table-wrap mt-12">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Factor</th><th>Points</th><th>Observed</th><th>Explanation</th></tr>
+                    </thead>
+                    <tbody id="res-risk-factors"></tbody>
+                  </table>
+                </div>
+                <p id="res-risk-limitation" class="note-muted mt-12"></p>
+              </div>
+            </div>
+
+            <div class="card mt-16">
+              <div class="card-header">
+                <h2>Reconstructed Suspicious Sequences</h2>
+                <span class="card-meta">Observed vs. Analytical Inference</span>
+              </div>
+              <div id="res-sequences-list" class="stack-list"></div>
+            </div>
+
+            <div class="card mt-16">
+              <div class="card-header">
+                <h2>Correlated SSH Sessions</h2>
+                <span class="card-meta">PID + Username + Temporal Bounds</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Session</th><th>Username</th><th>Source IP</th><th>Method</th>
+                      <th>Login Time</th><th>Session Open</th><th>Session End</th><th>PID</th><th>Confidence</th>
+                    </tr>
+                  </thead>
+                  <tbody id="res-sessions-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card mt-16">
+              <div class="card-header">
+                <h2>Structured Analyst Explanation</h2>
+                <span class="card-meta" id="res-engine-mode">Deterministic Engine</span>
+              </div>
+              <div id="res-explanation-grid" class="explanation-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TIMELINE -->
+        <section id="sec-timeline" class="panel-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Chronological Investigation Timeline</h2>
+              <div class="filter-bar">
+                <input type="text" id="tl-search" class="text-input compact" placeholder="Search IP, user, raw log...">
+                <select id="tl-type-filter" class="select-input compact">
+                  <option value="">All Event Types</option>
+                </select>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tl-suspicious-only"> Suspicious only
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ref</th><th>Timestamp</th><th>Quality</th><th>Event Type</th>
+                    <th>Username</th><th>Source IP</th><th>PID</th><th>Confidence</th><th>Highlight / Note</th>
+                  </tr>
+                </thead>
+                <tbody id="timeline-body">
+                  <tr><td colspan="9" class="muted">No active investigation loaded.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SOURCE IP ANALYSIS -->
+        <section id="sec-ips" class="panel-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Source IP Analysis</h2>
+              <span class="card-meta">Derived strictly from local log evidence (no external IP reputation lookup)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Source IP</th><th>Version</th><th>Total</th><th>Failed</th>
+                    <th>Invalid User</th><th>Successful</th><th>Sessions</th>
+                    <th>Targeted Usernames</th><th>Risk Indicators</th>
+                  </tr>
+                </thead>
+                <tbody id="ips-body">
+                  <tr><td colspan="9" class="muted">No active investigation loaded.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MITRE ATT&CK -->
+        <section id="sec-mitre" class="panel-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>MITRE ATT&amp;CK Mapping</h2>
+              <span class="card-meta">Evidence-supported behavior mappings with explicit limitations</span>
+            </div>
+            <div id="mitre-container" class="stack-list">
+              <div class="muted">No active investigation loaded.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. EVIDENCE INTEGRITY -->
+        <section id="sec-integrity" class="panel-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Evidence Integrity Verification</h2>
+              <span id="int-status-badge" class="badge">-</span>
+            </div>
+            <div id="integrity-content" class="muted">No active investigation loaded.</div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS -->
+        <section id="sec-reports" class="panel-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Investigation Reports</h2>
+              <span id="rep-status-badge" class="card-meta">Select or run an investigation to export reports</span>
+            </div>
+            <div id="reports-actions" class="action-row hidden">
+              <a id="dl-html" class="btn btn-primary" href="#" download>Download HTML Report</a>
+              <a id="dl-json" class="btn btn-secondary" href="#" download>Download JSON Report</a>
+              <a id="dl-pdf" class="btn btn-secondary" href="#" download>Download PDF Report</a>
+              <button id="btn-preview-html" class="btn btn-secondary">Refresh Preview</button>
+            </div>
+            <div id="report-preview-wrap" class="report-preview-wrap hidden">
+              <iframe id="report-preview-frame" title="HTML Investigation Report Preview"></iframe>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+2026-10-31T14:20:01.102345+00:00 rhel-bastion sshd-session[8810]: Did not receive identification string from 198.51.100.99 port 33812
+2026-10-31T14:21:10.441200+00:00 rhel-bastion sshd-session[8821]: Invalid user backup from 192.0.2.77 port 51200
+2026-10-31T14:21:12.118000+00:00 rhel-bastion sshd-session[8821]: error: PAM: Authentication failure for illegal user backup from 192.0.2.77
+2026-10-31T14:21:12.400100+00:00 rhel-bastion sshd-session[8821]: Failed keyboard-interactive/pam for invalid user backup from 192.0.2.77 port 51200 ssh2
+2026-10-31T14:21:15.205000+00:00 rhel-bastion sshd-session[8824]: Failed password for root from 192.0.2.77 port 51204 ssh2
+2026-10-31T14:21:18.610000+00:00 rhel-bastion sshd-session[8828]: Failed password for root from 192.0.2.77 port 51208 ssh2
+2026-10-31T14:21:21.901000+00:00 rhel-bastion sshd-session[8831]: error: maximum authentication attempts exceeded for root from 192.0.2.77 port 51212 ssh2 [preauth]
+2026-10-31T14:21:21.902000+00:00 rhel-bastion sshd-session[8831]: Disconnected from authenticating user root 192.0.2.77 port 51212 [preauth]
+2026-10-31T14:25:02.001200+00:00 rhel-bastion sshd-session[8900]: Accepted publickey for secops from 198.51.100.14 port 60110 ssh2: RSA SHA256:sampleRsaFingerprint
+2026-10-31T14:25:02.045000+00:00 rhel-bastion sshd-session[8900]: pam_unix(sshd:session): session opened for user secops(uid=1005) by (uid=0)
+2026-10-31T14:28:19.882000+00:00 rhel-bastion sshd-session[8900]: pam_unix(sshd:session): session closed for user secops

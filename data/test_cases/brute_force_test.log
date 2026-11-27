@@ -1,0 +1,5 @@
+Oct 31 11:10:21 ubuntu sshd[1301]: Failed password for invalid user admin from 192.168.1.50 port 52140 ssh2
+Oct 31 11:10:25 ubuntu sshd[1302]: Failed password for root from 192.168.1.50 port 52145 ssh2
+Oct 31 11:10:29 ubuntu sshd[1303]: Failed password for test from 192.168.1.50 port 52150 ssh2
+Oct 31 11:10:35 ubuntu sshd[1304]: Failed password for student from 192.168.1.50 port 52155 ssh2
+Oct 31 11:10:40 ubuntu sshd[1305]: Failed password for guest from 192.168.1.50 port 52160 ssh2

@@ -1,0 +1,22 @@
+Oct 31 08:15:01 prod-web-01 CRON[4012]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 31 08:15:02 prod-web-01 CRON[4012]: pam_unix(cron:session): session closed for user root
+Oct 31 09:02:11 prod-web-01 sshd[4105]: Connection from 198.51.100.14 port 54120 on 10.0.1.15 port 22 rdomain ""
+Oct 31 09:02:12 prod-web-01 sshd[4105]: Accepted publickey for deploy from 198.51.100.14 port 54120 ssh2: ED25519 SHA256:exampleKeyFingerprint
+Oct 31 09:02:12 prod-web-01 sshd[4105]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Oct 31 09:04:19 prod-web-01 sshd[4105]: Received disconnect from 198.51.100.14 port 54120:11: disconnected by user
+Oct 31 09:04:19 prod-web-01 sshd[4105]: pam_unix(sshd:session): session closed for user deploy
+Oct 31 10:11:04 prod-web-01 sshd[4210]: Invalid user postgres from 203.0.113.45 port 49112
+Oct 31 10:11:05 prod-web-01 sshd[4210]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.45
+Oct 31 10:11:07 prod-web-01 sshd[4210]: Failed password for invalid user postgres from 203.0.113.45 port 49112 ssh2
+Oct 31 10:11:08 prod-web-01 sshd[4210]: Connection closed by invalid user postgres 203.0.113.45 port 49112 [preauth]
+Oct 31 10:11:12 prod-web-01 sshd[4215]: Failed password for invalid user oracle from 203.0.113.45 port 49130 ssh2
+Oct 31 10:11:15 prod-web-01 sshd[4219]: Failed password for root from 203.0.113.45 port 49144 ssh2
+Oct 31 10:11:18 prod-web-01 sshd[4224]: Failed password for admin from 203.0.113.45 port 49160 ssh2
+Oct 31 10:11:22 prod-web-01 sshd[4230]: Failed password for opsadmin from 203.0.113.45 port 49172 ssh2
+Oct 31 10:11:26 prod-web-01 sshd[4235]: Accepted password for opsadmin from 203.0.113.45 port 49188 ssh2
+Oct 31 10:11:26 prod-web-01 sshd[4235]: pam_unix(sshd:session): session opened for user opsadmin(uid=1002) by (uid=0)
+Oct 31 10:12:03 prod-web-01 sudo: opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/id
+Oct 31 10:14:50 prod-web-01 sshd[4301]: Failed password for root from 2001:db8:85a3::8a2e:370:7334 port 55210 ssh2
+Oct 31 10:14:53 prod-web-01 sshd[4302]: Failed password for root from 2001:db8:85a3::8a2e:370:7334 port 55212 ssh2
+Oct 31 10:14:56 prod-web-01 sshd[4303]: Failed password for root from 2001:db8:85a3::8a2e:370:7334 port 55214 ssh2
+Oct 31 10:14:59 prod-web-01 sshd[4304]: Disconnected from authenticating user root 2001:db8:85a3::8a2e:370:7334 port 55216 [preauth]
